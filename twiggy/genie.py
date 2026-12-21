@@ -1,0 +1,175 @@
+"""Ground natural-language requests in live MCP results and keep consent in application code."""
+import asyncio
+import json
+import os
+import re
+from datetime import datetime, timedelta, timezone
+
+from mcp import ClientSession
+from mcp.client.streamable_http import streamablehttp_client
+
+from . import store as s
+from .commerce import Limits
+
+IST=timezone(timedelta(hours=5,minutes=30))
+NAMES=sorted({re.sub(r" \((Combo|Regular|Large|Special)\)$","",d["name"]).lower() for d in s.D.values()},key=len,reverse=True)
+YES={"yes","yes please","confirm","place order","haan","han","हाँ"}
+NO={"no","no thanks","nahi","stop","never mind"}
+ALIASES={"moongfali":"peanut","groundnut":"peanut","nuts":"nuts","tree nut":"tree_nut","dairy":"dairy","milk":"dairy","gluten":"gluten","peanut":"peanut","soy":"soy","shellfish":"shellfish","egg":"egg"}
+def local_time_cuisine(hour):
+    return "South Indian" if hour<11 else "Healthy" if hour<16 else "North Indian"
+
+def parse(text):
+    t=text.lower().replace("₹"," ").strip()
+    kw={};limits={};query=""
+    money=re.search(r"(under|below|up to|within|budget(?: of)?|maximum)\s*(?:rs\.?\s*)?(\d+)",t)
+    hindi=re.search(r"(\d+)\s*(?:rupees? |rupaye )?ke andar",t)
+    if money:limits["max_total"]=max(0,int(money[2])-int(money[1] in ["under","below"]))
+    elif hindi:limits["max_total"]=int(hindi[1])
+    eta=re.search(r"(\d+)\s*(?:minutes?|mins?)",t)
+    if eta:limits["max_eta_minutes"]=int(eta[1])
+    if re.search(r"\b(spicy|teekha|tikha)\b",t):limits["min_spice"]=4
+    if re.search(r"\b(mild|less spicy|not spicy)\b",t):limits.pop("min_spice",None);limits["max_spice"]=2
+    for word,diet in [("vegetarian","veg"),("veg","veg"),("jain","jain"),("eggetarian","eggetarian")]:
+        if re.search(r"\b"+word+r"\b",t):limits["diet"]=diet
+    excluded=[]
+    for word,a in ALIASES.items():
+        if re.search(r"(?:without|no|allerg(?:ic to|y to)|avoid|free of)\s+(?:any\s+)?"+word+r"s?\b|\b"+word+r"s?[- ](?:free|nahi)\b",t):
+            excluded.extend(["peanut","tree_nut"] if a=="nuts" else [a])
+    if excluded:limits["exclude_allergens"]=sorted(set(excluded))
+    for cuisine in sorted({r["cuisine"] for r in s.R.values()},key=len,reverse=True):
+        if cuisine.lower().removesuffix("s") in t:kw["cuisine"]=cuisine;break
+    if "light" in t:kw["cuisine"]="Healthy"
+    normalized=t.replace("biryanis","biryani")
+    query=next((name for name in NAMES if name in normalized),"")
+    if not query:
+        for word in ["chicken biryani","paneer","dosa","biryani","salad","prawn","chicken","dessert","idli","noodles","rice","thali","paratha"]:
+            if re.search(r"\b"+word+r"\b",normalized):query=word;break
+    # An explicit venue takes precedence over generic food keywords.
+    venue=re.search(r"\bfrom\s+([^,!?]+?)(?:\s+please|$|,)",t.split(",")[0])
+    if venue:query=venue[1].strip()
+    for r in s.R.values():
+        if r["name"].lower() in t:query=r["name"];break
+    ident=re.search(r"\b[dr]\d{3,4}\b",t)
+    if ident:query=ident[0].upper()
+    qty=1
+    count=re.search(r"\b(\d+)\s+(?:portions?|servings?|plates?|paneer|chicken|biryanis?|dosas?|idlis?)\b",t)
+    if count:qty=int(count[1])
+    elif re.search(r"\b(for two|two (?:plates|chicken|paneer)|do plate)\b",t):qty=2
+    return query,kw,limits,qty
+
+async def model_parse(text):
+    """Optional provider for otherwise unresolved discovery. Only returns a search phrase."""
+    if not os.getenv("GEMINI_API_KEY"):return "",None
+    import httpx
+    model=os.getenv("GENIE_MODEL","gemini-2.5-flash")
+    body={"contents":[{"parts":[{"text":text}]}],"systemInstruction":{"parts":[{"text":"Extract just one named dish or cuisine for search_catalog. If ambiguous, return no call. Never decide quantities, restrictions or purchase."}]},
+          "tools":[{"functionDeclarations":[{"name":"search_catalog","description":"Suggest a literal catalogue search phrase","parameters":{"type":"OBJECT","properties":{"query":{"type":"STRING"}},"required":["query"]}}]}]}
+    async with httpx.AsyncClient(timeout=12) as client:
+        resp=await client.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",headers={"x-goog-api-key":os.environ["GEMINI_API_KEY"]},json=body)
+        resp.raise_for_status();data=resp.json()
+    parts=data.get("candidates",[{}])[0].get("content",{}).get("parts",[])
+    return next((p["functionCall"]["args"]["query"] for p in parts if p.get("functionCall",{}).get("name")=="search_catalog"),""),data.get("usageMetadata")
+
+def state_get(u):
+    with s.transaction(False) as c:
+        row=c.execute("SELECT state FROM dialogue WHERE user=?",(u,)).fetchone()
+        return json.loads(row[0]) if row else {}
+
+def save(u,state):
+    with s.transaction() as c:c.execute("INSERT OR REPLACE INTO dialogue VALUES(?,?)",(u,json.dumps(state)))
+
+async def run_turn(u,token,text,emit):
+    url=os.getenv("MCP_INTERNAL_URL","http://127.0.0.1:"+os.getenv("PORT","8000")+"/mcp")
+    async with streamablehttp_client(url,headers={"Authorization":"Bearer "+token}) as (rd,wr,_),ClientSession(rd,wr) as session:
+        await session.initialize()
+        async def call(name,**args):
+            await emit("tool",{"name":name,"stage":"started","args":{k:v for k,v in args.items() if k not in ("challenge_id","confirmation_id")}})
+            result=await session.call_tool(name,args)
+            await emit("tool",{"name":name,"stage":"failed" if result.isError else "finished"})
+            if result.isError:raise s.RuleError(result.content[0].text.split("Error executing tool")[-1])
+            return result.structuredContent
+        return await respond(u,text,call,emit)
+
+async def respond(u,text,call,emit):
+    t=text.lower().strip().strip(".! ?")
+    state=state_get(u)
+    if t in YES:
+        if not state.get("confirmation_id"):return "Which cart would you like to review first?"
+        args={k:state[k] for k in ("confirmation_id","challenge_id") if k in state}
+        try:result=await call("place_order",**args)
+        except s.RuleError:save(u,{});raise
+        if result["status"]=="RECONFIRM_REQUIRED":
+            state["challenge_id"]=result["challenge_id"];save(u,state)
+            return f"This order totals ₹{result['total']}, above ₹2,000. Confirm this amount again?"
+        save(u,{"order_id":result["order_id"]});await emit("order",result)
+        return f"Order {result['order_id']} is placed. Total ₹{result['total']}."
+    save(u,{k:v for k,v in state.items() if k=="order_id"})
+    if t in NO:return "Checkout stopped. Your items are still in the cart."
+    if re.search(r"\b(track|status|cancel)\b",t):
+        match=re.search(r"O-[0-9a-f]+",text,re.I);oid=match[0].upper()[:2]+match[0][2:].lower() if match else state.get("order_id")
+        if not oid:return "Which order ID do you mean?"
+        result=await call("cancel_order" if "cancel" in t else "track_order",order_id=oid)
+        return f"{oid} is {result['status'].lower().replace('_',' ')}."
+    current=await call("view_cart")
+    async def preview():
+        if not current["group_owner"]:return "Your item is in the group cart. The host can review and place the order."
+        p=await call("preview_order");save(u,{"confirmation_id":p["confirmation_id"]})
+        await emit("preview",p["cart"])
+        summary=", ".join(f"{x['quantity']} × {x['name']}" for x in p["cart"]["lines"])
+        return f"{summary}. ₹{p['cart']['total']} total, about {p['cart']['eta_minutes']} minutes to {p['cart']['address']}. Place this order?"
+    if t in {"checkout","preview","review cart","place my order"}:return await preview()
+    if t in {"cart","view cart"}:return f"Your cart totals ₹{current['total']}."
+    mine=[x for x in current["lines"] if x["mine"]]
+    edit=re.search(r"\b(make it|change it to|do kar do|swap|replace|remove)\b",t)
+    if edit:
+        targets=[x for x in mine if x["id"].lower() in t or any(w in t.split() for w in x["name"].lower().split() if len(w)>3)]
+        if len(targets)!=1:targets=mine
+        if len(targets)!=1:return "Which dish should I change?"
+        line=targets[0];kwargs={"dish_id":line["id"],"expected_version":current["version"]}
+        if "remove" in t:kwargs["operation"]="remove"
+        elif "swap" in t or "replace" in t:
+            menu=await call("get_menu",restaurant_id=line["restaurant_id"])
+            desired=t.split(" for ")[-1] if " for " in t else t.split(" with ")[-1]
+            query,_,limits,_=parse(desired)
+            cap=line["spice_level"]-1 if "less spicy" in desired else limits.get("max_spice",5)
+            options=[d for d in menu["dishes"] if d["id"]!=line["id"] and d["spice_level"]<=cap and query in d["name"].lower()]
+            if not options:return "I couldn't find a matching replacement. Which dish would you like instead?"
+            best=min(options,key=lambda d:(d["price"],-d["rating"],d["id"]))
+            kwargs.update(dish_id=best["id"],replace_dish_id=line["id"],operation="swap",constraints={**limits,"max_spice":cap})
+        else:
+            n=re.search(r"\b\d+\b",t)
+            qty=int(n[0]) if n else next((v for k,v in {"two":2,"three":3,"one":1,"do kar do":2}.items() if k in t),None)
+            if not qty:return "What quantity would you like?"
+            kwargs.update(operation="set",quantity=qty)
+        current=await call("add_to_cart",**kwargs);await emit("cart",current)
+        return await preview() if current["lines"] else "Your cart is empty."
+    query,kw,limits,qty=parse(text)
+    with s.transaction(False) as c:
+        p=s.profile(c,u)
+        if "usual" in t:
+            row=c.execute("SELECT receipt FROM orders WHERE owner=? AND status!='CANCELLED' ORDER BY created DESC LIMIT 1",(u,)).fetchone()
+            if not p["remember"] or not row:return "Which dish would you like? Your usual becomes available after an order with memory enabled."
+            query=json.loads(row[0])["lines"][0]["id"]
+    allergens=set(p["allergens"])|set(limits.get("exclude_allergens",[]))
+    if ("egg" in allergens and re.search(r"\begg (fried|biryani)",t)) or ("shellfish" in allergens and re.search(r"\b(prawn|crab|shrimp)",t)):
+        return "That dish conflicts with your listed allergy. Would you like another local dish?"
+    browse=bool(re.search(r"\b(suggest|recommend|show|options)\b",t)) and "order" not in t
+    if browse and not (query or kw or limits):kw["cuisine"]=local_time_cuisine(datetime.now(IST).hour)
+    if not (query or kw or limits):
+        query,usage=await model_parse(text) if t not in {"something nice","make it two"} else ("",None)
+        if usage:await emit("model_usage",usage)
+        if not query:return "What dish or cuisine would you like?"
+    matches=await call("search_restaurants",query=query,quantity=qty,**kw,**limits)
+    choices=[(r,d) for r in matches["restaurants"] for d in r["dishes"] if not current["lines"] or current["lines"][0]["restaurant_id"]==r["id"]]
+    if not choices:
+        return f"I couldn't find {query or kw.get('cuisine','a dish')} within your local cart limits and dietary preferences. Would you like a different option?"
+    r,d=choices[0]
+    if browse:
+        return "Available choices: "+", ".join(f"{x['name']} ({x['id']}, ₹{x['price']})" for _,x in choices[:3])+". Which would you like?"
+    menu=await call("get_menu",restaurant_id=r["id"])
+    s.require(any(x["id"]==d["id"] for x in menu["dishes"]),"Menu changed")
+    current=await call("add_to_cart",dish_id=d["id"],quantity=qty,constraints=limits,expected_version=current["version"])
+    await emit("cart",current)
+    return await preview()
+

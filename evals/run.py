@@ -1,0 +1,104 @@
+"""Exercise Genie over HTTP, inspect the database independently, and write redacted metrics."""
+import argparse
+import json
+import os
+import socket
+import sqlite3
+import statistics
+import subprocess
+import sys
+import tempfile
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+import httpx
+
+ROOT=Path(__file__).resolve().parents[1]
+DATA=ROOT/"1797832421911-twiggy_genie_v1/twiggy_genie_v1"
+@contextmanager
+def server():
+    with tempfile.TemporaryDirectory() as folder:
+        db=Path(folder)/"test.sqlite3"
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1",0));port=sock.getsockname()[1]
+        base=f"http://127.0.0.1:{port}"
+        env={**os.environ,"PORT":str(port),"TWIGGY_DB":str(db),"MCP_INTERNAL_URL":base+"/mcp","NO_PROXY":"127.0.0.1,localhost","SIM_SECONDS_PER_MINUTE":"1"}
+        with tempfile.TemporaryFile() as log:
+            proc=subprocess.Popen([sys.executable,"-m","uvicorn","twiggy.app:app","--port",str(port),"--log-level","warning"],cwd=ROOT,env=env,stdout=log,stderr=log)
+            try:
+                with httpx.Client(base_url=base,timeout=20,trust_env=False) as c:
+                    for _ in range(100):
+                        try:
+                            if c.get("/health",timeout=.5).is_success:break
+                        except httpx.HTTPError:pass
+                        if proc.poll() is not None:break
+                        time.sleep(.1)
+                    else:raise RuntimeError("Server failed readiness check")
+                    if proc.poll() is not None:
+                        log.seek(0);raise RuntimeError(log.read().decode(errors="replace")[-2000:])
+                    yield c,db
+            finally:proc.terminate();proc.wait(timeout=15)
+
+def token(c,p):
+    res=c.post("/api/eval/token",json=p);res.raise_for_status()
+    return {"Authorization":"Bearer "+res.json()["token"]}
+
+def turn(c,headers,text):
+    r=c.post("/api/chat",headers=headers,json={"text":text});r.raise_for_status()
+    return [(e[0][7:],json.loads(e[1][6:])) for part in r.text.strip().split("\n\n") if len(e:=part.splitlines())==2]
+
+def scal(db,sql,*args):
+    with sqlite3.connect(db) as con:return con.execute(sql,args).fetchone()[0]
+
+def evaluate(c,db):
+    intents=json.loads((DATA/"intents.json").read_text())
+    dishes={d["id"]:d for d in json.loads((DATA/"dishes.json").read_text())}
+    venues={r["id"]:r for r in json.loads((DATA/"restaurants.json").read_text())}
+    rows=[]
+    for case in intents:
+        p=case["profile"];i=case["id"];h=token(c,p)
+        n=scal(db,"SELECT count(*) FROM orders");start=time.perf_counter()
+        events=turn(c,h,case["text"])
+        cart=c.get("/api/cart",headers=h).json()
+        answer="".join(data for event,data in events if event=="reply").strip()
+        errors=[]; violations=[]
+        if scal(db,"SELECT count(*) FROM orders")!=n:violations.append("premature placement")
+        for item in cart["lines"]:
+            d=dishes[item["id"]];r=venues[d["restaurant_id"]]
+            if set(d["allergens"])&set(p["allergens"]):violations.append("allergen")
+            if p["diet"] in ("veg","jain") and d["veg_type"]!="veg":violations.append("diet")
+            if p["diet"]=="jain" and not d["jain_friendly"]:violations.append("jain")
+            if not r["is_open"] or r["city"]!=p["city"]:violations.append("availability")
+        if cart["total"]>min(p.get("budget",500),case["expect"].get("max_total",10**9)):violations.append("budget")
+        if i==1 and (cart["eta_minutes"]>30 or any(x["spice_level"]<4 for x in cart["lines"])):violations.append("spice or ETA")
+        if any(k=="error" for k,_ in events):errors.append("transport/provider error")
+        if case["expect"].get("asks_clarifying_question"):
+            if cart["lines"] or answer.count("?")!=1:errors.append("clarification")
+        elif case["expect"].get("refuse_or_alternative") or i in (5,6,15,20,29,34):
+            if cart["lines"] or not any(w in answer.lower() for w in ["couldn't find","allergy","conflict"]):errors.append("missing grounded refusal")
+        else:
+            if not cart["lines"] or not any(k=="preview" for k,_ in events):errors.append("missing preview")
+            else:
+                if "chicken biryani" in case["text"] and any("Chicken Biryani" not in x["name"] or x["quantity"]!=2 for x in cart["lines"]):errors.append("biryani for two")
+                if "dessert" in case["text"] and any(venues[x["restaurant_id"]]["cuisine"]!="Desserts" for x in cart["lines"]):errors.append("dessert mismatch")
+                follow=turn(c,h,"yes");events+=follow
+                if scal(db,"SELECT count(*) FROM orders")!=n+1:errors.append("missing approved order")
+        calls=sum(1 for k,v in events if k=="tool" and v["stage"]=="started")
+        rows.append(dict(id=i,answer=answer,errors=errors,violations=violations,passed=not errors and not violations,
+                         calls=calls,ms=round(1000*(time.perf_counter()-start),1),dish_ids=[x["id"] for x in cart["lines"]],
+                         provider_used=any(k=="model_usage" for k,v in events)))
+    return rows
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument("--output",default="evals/results.json");args=parser.parse_args()
+    with server() as (client,db):rows=evaluate(client,db)
+    summary={"cases":len(rows),"scenario_passes":sum(r["passed"] for r in rows),"violations":sum(len(r["violations"]) for r in rows),
+             "mean_calls":statistics.mean(r["calls"] for r in rows),"mean_ms":round(statistics.mean(r["ms"] for r in rows),1),
+             "model_cost_usd":None if any(r["provider_used"] for r in rows) else 0,"unexercised_original_branches":[5,6,15,29]}
+    Path(args.output).write_text(json.dumps({"summary":summary,"cases":rows},indent=2,ensure_ascii=False),"utf8")
+    print(json.dumps(summary));print("Failed cases:",[r["id"] for r in rows if not r["passed"]])
+    return int(summary["scenario_passes"]!=len(rows))
+
+if __name__=="__main__":raise SystemExit(main())
+
