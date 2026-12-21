@@ -1,0 +1,22 @@
+name: Verify Twiggy
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements.txt pytest playwright
+      - run: python planning/audit_dataset.py --check
+      - run: python -m pytest -q tests
+      - run: python evals/run.py --output /tmp/twiggy-evals.json
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/browser_smoke.py
+        env:
+          CHROME_BIN: ''
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dataset-evaluation
+          path: /tmp/twiggy-evals.json

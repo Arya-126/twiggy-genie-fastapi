@@ -1,5 +1,7 @@
 # Twiggy Genie build plan
 
+**Planning archive.** The implemented Python/FastAPI version, live deployment and measured results are documented in [README.md](README.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
+
 **First end-to-end milestone** — Place one verified order through a remote MCP client, then prove that the same client cannot place it twice, place it for another user, or add an unsafe item. Put Genie on that same path. This gives the commerce, MCP and guardrail work a testable foundation before connecting a model.
 
 **Current state** — The workspace contains the supplied dataset, this plan and a reproducible catalogue audit. There was no application or Git repository at inspection. Implementation, deployment, the public repository and live evaluation are future work.
