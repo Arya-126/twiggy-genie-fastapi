@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
+from . import inference
 
 from . import store as s
 
@@ -302,6 +303,13 @@ async def run_turn(u, token, text, emit, action_ref=None):
 async def respond(u, text, call, emit, action_ref=None):
     t = text.lower().strip().strip(".! ?")
     state = state_get(u)
+
+    async def ask(options):
+        index = await inference.select(
+            text, "Pick the most useful follow-up for this diner.", options, emit
+        )
+        return options[index]
+
     if t in YES:
         if not state.get("confirmation_id"):
             return "Which cart would you like to review first?"
@@ -377,7 +385,12 @@ async def respond(u, text, call, emit, action_ref=None):
         if len(targets) != 1:
             targets = mine
         if len(targets) != 1:
-            return "Which dish should I change?"
+            return await ask(
+                [
+                    "Which dish should I change?",
+                    "Which dish would you like that quantity of?",
+                ]
+            )
         line = targets[0]
         kwargs = {"dish_id": line["id"], "expected_version": current["version"]}
         if "remove" in t:
@@ -449,7 +462,12 @@ async def respond(u, text, call, emit, action_ref=None):
     if ("egg" in allergens and re.search(r"\begg (fried|biryani)", t)) or (
         "shellfish" in allergens and re.search(r"\b(prawn|crab|shrimp)", t)
     ):
-        return "That dish conflicts with your listed allergy. Would you like another local dish?"
+        return "That dish conflicts with your listed allergy. " + await ask(
+            [
+                "Would you like another local dish?",
+                "Which other cuisine would you like to try?",
+            ]
+        )
     browse = (
         bool(re.search(r"\b(suggest|recommend|show|options)\b", t)) and "order" not in t
     )
@@ -473,7 +491,13 @@ async def respond(u, text, call, emit, action_ref=None):
         if usage:
             await emit("model_usage", usage)
         if not query:
-            return "What dish or cuisine would you like?"
+            return await ask(
+                [
+                    "What dish or cuisine would you like?",
+                    "Do you have a cuisine in mind?",
+                    "Would you prefer a light or filling meal?",
+                ]
+            )
     matches = await call(
         "search_restaurants", query=query, quantity=qty, **kw, **limits
     )
@@ -487,8 +511,29 @@ async def respond(u, text, call, emit, action_ref=None):
     ]
     if not choices:
         missing = query or kw.get("restaurant_name") or kw.get("cuisine", "a dish")
-        return f"I couldn't find {missing} within your local cart limits and dietary preferences. Would you like a different option?"
-    r, d = choices[0]
+        return (
+            f"I couldn't find {missing} within your local cart limits and dietary preferences. "
+            + await ask(
+                [
+                    "Would you like a different option?",
+                    "Which other dish should I look for?",
+                    "Would you like to see other nearby restaurants?",
+                ]
+            )
+        )
+    finalists = choices[:4]
+    descriptions = [
+        f"{dish['name']} at {restaurant['name']}, INR {dish['price']}, spice {dish['spice_level']}/5, ETA {dish['eta_minutes']} minutes, rating {dish['rating']}"
+        for restaurant, dish in finalists
+    ]
+    chosen = await inference.select(
+        text,
+        "Pick the matching dish that best fits the diner's preferences.",
+        descriptions,
+        emit,
+    )
+    r, d = finalists[chosen]
+    choices = [(r, d)] + [pair for pair in choices if pair[1]["id"] != d["id"]]
     if browse:
         prefix = "Weather is unavailable. " if weather_unavailable else ""
         return (

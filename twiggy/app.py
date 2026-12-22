@@ -298,7 +298,27 @@ def metadata():
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "restaurants": len(s.R), "dishes": len(s.D)}
+    return {
+        "status": "ok",
+        "restaurants": len(s.R),
+        "dishes": len(s.D),
+        "revision": os.getenv("RENDER_GIT_COMMIT"),
+        "model": genie.inference.MODEL_ID if os.getenv("GENIE_GGUF") else None,
+    }
+
+
+@app.get("/api/orders")
+def order_history():
+    with s.transaction(False) as conn:
+        return {
+            "orders": [
+                dict(r)
+                for r in conn.execute(
+                    "SELECT id,status FROM orders WHERE owner=? ORDER BY created DESC LIMIT 50",
+                    (shop.principal.get(),),
+                )
+            ]
+        }
 
 
 def event(kind, data):

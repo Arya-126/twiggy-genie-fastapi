@@ -4,6 +4,8 @@ Order from a six-city food catalogue through a chat interface or a remote MCP cl
 
 [Open Genie](https://twiggy-genie-fastapi.onrender.com) · [MCP endpoint](https://twiggy-genie-fastapi.onrender.com/mcp) · [REST API documentation](https://twiggy-genie-fastapi.onrender.com/docs) · [Architecture](ARCHITECTURE.md)
 
+The deployed Docker image runs SmolLM2-135M-Instruct on CPU using llama.cpp. For a food search, the model reads the request and chooses from up to four eligible menu items. For an unresolved request or dietary conflict, it selects a relevant follow-up question. Checkout consent and commerce constraints remain enforced in Python. [Model card and Apache 2.0 license](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) · [Quantized weights](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF)
+
 ## Try an order
 
 Open **Your profile → Try demo**. Select Bengaluru, vegetarian, peanut exclusion and a ₹500 budget. Send “Order something spicy under ₹300 that arrives in 30 minutes.” Genie shows its tool calls, the proposed meal, total, address and delivery estimate. Approve the preview to place the simulated order. Track progress in the order panel or ask for the order status.
@@ -49,6 +51,8 @@ python -m uvicorn twiggy.app:app --host 127.0.0.1 --port 8000
 ```
 
 Open [the local app](http://127.0.0.1:8000). The checked-in source files seed the catalogue on startup. SQLite initializes in `var/twiggy.sqlite3`. Run a single Uvicorn worker. Use the Dockerfile for the container build.
+
+For local inference with Python 3.13 on x86-64 Linux or Windows, install `requirements-inference.txt`, run `python scripts/fetch_model.py var/smollm2.gguf`, and set `GENIE_GGUF` to that file before starting Uvicorn. Docker performs these steps at build time and verifies the model file's SHA-256 digest. Each inference emits a `model_usage` chat event with the token counts returned by llama.cpp.
 
 | Setting | Default and purpose |
 | --- | --- |

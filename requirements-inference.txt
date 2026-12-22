@@ -1,0 +1,2 @@
+llama-cpp-python @ https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.19/llama_cpp_python-0.3.19-cp313-cp313-linux_x86_64.whl#sha256=cde49290dfc6e40238f4b544a7ebd067fbc98bd8879dec564f6c6a1046789902 ; sys_platform == "linux"
+llama-cpp-python @ https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.19/llama_cpp_python-0.3.19-cp313-cp313-win_amd64.whl#sha256=a7ff33fd7f76f4d747f13e032c66747c3c8b05b4ea185609c6b133032ec7249a ; sys_platform == "win32"

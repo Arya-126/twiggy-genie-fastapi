@@ -95,7 +95,15 @@ def scal(db, sql, *args):
         return con.execute(sql, args).fetchone()[0]
 
 
-def evaluate(c, db):
+def order_count(c, h, db):
+    if db is not None:
+        return scal(db, "SELECT count(*) FROM orders")
+    response = c.get("/api/orders", headers=h)
+    response.raise_for_status()
+    return len(response.json()["orders"])
+
+
+def evaluate(c, db, require_model=False):
     intents = json.loads((DATA / "intents.json").read_text())
     dishes = {d["id"]: d for d in json.loads((DATA / "dishes.json").read_text())}
     venues = {r["id"]: r for r in json.loads((DATA / "restaurants.json").read_text())}
@@ -104,14 +112,16 @@ def evaluate(c, db):
         p = case["profile"]
         i = case["id"]
         h = token(c, p)
-        n = scal(db, "SELECT count(*) FROM orders")
+        n = order_count(c, h, db)
         start = time.perf_counter()
         events = turn(c, h, case["text"])
+        first_chat_ms = 1000 * (time.perf_counter() - start)
+        chat_ms = first_chat_ms
         cart = c.get("/api/cart", headers=h).json()
         answer = "".join(data for event, data in events if event == "reply").strip()
         errors = []
         violations = []
-        if scal(db, "SELECT count(*) FROM orders") != n:
+        if order_count(c, h, db) != n:
             violations.append("premature placement")
         for item in cart["lines"]:
             d = dishes[item["id"]]
@@ -166,9 +176,11 @@ def evaluate(c, db):
                     for x in cart["lines"]
                 ):
                     errors.append("dessert mismatch")
+                follow_start = time.perf_counter()
                 follow = turn(c, h, "yes")
+                chat_ms += 1000 * (time.perf_counter() - follow_start)
                 events += follow
-                if scal(db, "SELECT count(*) FROM orders") != n + 1:
+                if order_count(c, h, db) != n + 1:
                     errors.append("missing approved order")
                 else:
                     placed = next((v for k, v in follow if k == "order"), {})
@@ -178,6 +190,9 @@ def evaluate(c, db):
                     if not receipt.is_success or receipt.json()["cart"] != cart:
                         errors.append("receipt mismatch")
         calls = sum(1 for k, v in events if k == "tool" and v["stage"] == "started")
+        usage = [v for k, v in events if k == "model_usage"]
+        if require_model and not any(v.get("completion_tokens", 0) > 0 for v in usage):
+            errors.append("missing live inference evidence")
         rows.append(
             dict(
                 id=i,
@@ -186,6 +201,14 @@ def evaluate(c, db):
                 violations=violations,
                 passed=not errors and not violations,
                 calls=calls,
+                tool_trace=[
+                    v["name"]
+                    for k, v in events
+                    if k == "tool" and v["stage"] == "started"
+                ],
+                model_usage=usage,
+                first_chat_ms=round(first_chat_ms, 1),
+                chat_ms=round(chat_ms, 1),
                 first_turn_ms=first_ms,
                 ms=round(1000 * (time.perf_counter() - start), 1),
                 dish_ids=[x["id"] for x in cart["lines"]],
