@@ -16,10 +16,16 @@ from run import evaluate
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("url")
+    parser.add_argument(
+        "--timeout", type=float, default=300, help="Per-request read timeout in seconds"
+    )
     parser.add_argument("--output", type=Path, default=Path("evals/live-results.json"))
+    parser.add_argument(
+        "--resume", action="store_true", help="Resume a partial run on the same release"
+    )
     args = parser.parse_args()
     start = datetime.now(timezone.utc).isoformat()
-    with httpx.Client(base_url=args.url.rstrip("/"), timeout=120) as client:
+    with httpx.Client(base_url=args.url.rstrip("/"), timeout=args.timeout) as client:
         for _ in range(12):
             health = client.get("/health")
             if health.status_code not in (502, 503, 504):
@@ -29,7 +35,34 @@ def main():
         release = health.json()
         if not release.get("revision") or not release.get("model"):
             raise RuntimeError("The deployed revision must have a configured LLM")
-        rows = evaluate(client, None, require_model=True)
+        partial = args.output.with_suffix(".partial.json")
+        completed = []
+        if args.resume and partial.exists():
+            previous = json.loads(partial.read_text(encoding="utf8"))
+            if previous["release"] != release or previous["base_url"] != args.url:
+                raise RuntimeError("Checkpoint belongs to another deployment")
+            completed = previous["cases"]
+            start = previous["started_utc"]
+
+        def checkpoint(rows):
+            tmp = partial.with_suffix(".tmp")
+            tmp.write_text(
+                json.dumps(
+                    {
+                        "started_utc": start,
+                        "base_url": args.url,
+                        "release": release,
+                        "cases": rows,
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf8",
+            )
+            tmp.replace(partial)
+
+        rows = evaluate(
+            client, None, require_model=True, completed=completed, checkpoint=checkpoint
+        )
         if client.get("/health").json() != release:
             raise RuntimeError("Deployment changed during evaluation")
     usage = [entry for row in rows for entry in row["model_usage"]]
@@ -73,6 +106,7 @@ def main():
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf8"
     )
     print(json.dumps(summary, indent=2))
+    partial.unlink(missing_ok=True)
     return int(not verified or summary["scenario_passes"] != len(rows))
 
 

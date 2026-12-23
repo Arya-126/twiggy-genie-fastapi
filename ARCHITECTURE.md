@@ -19,7 +19,9 @@ flowchart LR
 
 The web service runs one FastAPI/Uvicorn process. The official Python MCP SDK handles Streamable HTTP, session negotiation, tool discovery, structured outputs and protocol errors. A common ASGI middleware resolves the user on each protected request. MCP accepts a bearer header. The browser uses an HttpOnly, SameSite cookie. Passwords use bcrypt and bearer lookup uses token digests. Domain functions derive ownership from request context.
 
-Genie uses an actual loopback SDK connection with the authenticated user's grant. Discovery can use an optional Gemini function call. The main path extracts constraints and references locally, calls commerce tools, then constructs price and ETA text from their structured results. A per-user async lock serializes chat turns. A local catalogue projection omits restaurant descriptions from all tool results, prompts and UI elements. Browser rendering uses text nodes for user and catalogue data.
+Genie uses a loopback SDK connection with the authenticated user's grant. The deployed service loads a pinned, quantized SmolLM2-135M-Instruct model into its process on first inference. After commerce filters the catalogue, the model sees the user request and up to four eligible options. Constrained decoding produces the index of the dish to select, or of a follow-up question when the request needs clarification. Python renders the prices, ETA and approvals from the tool results. The model cannot invoke payment or change dietary rules. A separate Gemini search adapter can be enabled for unresolved phrases.
+
+One lock serializes access to the shared CPU model, and a per-user async lock serializes chat turns. Each completed generation emits its model identity, selected option, input and output token counts, elapsed time and inference charge. The release image compiles llama.cpp against its Linux runtime and generates a token during the build. Catalogue projections omit restaurant descriptions from tool results, prompts and UI elements.
 
 ## Catalogue and rules
 

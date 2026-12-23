@@ -63,11 +63,37 @@ For local inference with Python 3.13 on x86-64 Linux or Windows, install `requir
 | `PUBLIC_ORIGIN` | Exact HTTPS origin in production. Controls browser origin validation and secure cookies. |
 | `ALLOWED_ORIGINS` | Optional comma-separated additional trusted browser origins. |
 | `SIM_SECONDS_PER_MINUTE` | 2 wall-clock seconds per quoted delivery minute. |
+| `GENIE_GGUF` | File path for self-hosted CPU inference. The deployed image includes the verified weights. |
 | `GEMINI_API_KEY`, `GENIE_MODEL` | Optional Gemini tool-calling fallback for unresolved discovery phrases. The default local agent handles the dataset without provider calls. |
 
 The public service uses Render's free tier in Singapore. A cold start can take time, and container replacement clears the local SQLite file. Use synthetic profiles on the hosted demo. Local installations retain data in their configured database. [Render free-service behavior](https://render.com/docs/free)
 
 ## Evaluation and verification
+
+### Public deployment with SmolLM2
+
+**40/40 scenarios passed with zero observed constraint violations.** On December 23, 2026, between 04:41 and 04:46 UTC, the runner exercised all 40 supplied intents over HTTPS against release `4d20bcc`. Every initial request produced a verified SmolLM2-135M-Instruct completion. Seventeen cases reached checkout, and each created one order after a separate affirmative turn. [Per-intent replies, tool traces, usage and timings](evals/live-results.json)
+
+| Live metric | Measured result |
+| --- | ---: |
+| Mean initial chat turn | 5.93 s |
+| Mean chat time per case, including approval when needed | 6.15 s |
+| Median / 95th-percentile chat time per case | 3.54 s / 10.79 s |
+| Mean inference time reported by the server | 4.63 s |
+| MCP tool calls | 136 total · 3.40 per case |
+| Model calls | 40 |
+| Input / generated tokens | 5,802 / 40 |
+| Actual incremental model charge for all 40 cases | **US$0.00** |
+
+Chat times measure elapsed client time for the streamed chat HTTP requests. Account creation, evaluator state checks and time spent waiting for a human are excluded. The tool trace contains 40 cart reads, 28 restaurant searches, and 17 calls each to read a menu, add an item, preview and place an order.
+
+The quantized model ran on the existing free Render CPU instance. There was no paid inference API or additional compute purchase for this run. Each output token selected an option by number. For all 17 dish selections the model chose the first eligible candidate, so this run establishes successful ordering while leaving preference-ranking quality unmeasured.
+
+The first deployment could not load its Linux inference library and recorded zero completions. The release above builds llama.cpp against its host runtime, verifies generation during the image build and uses single-threaded vectorized inference. [Initial deployment results](evals/live-results-first-deploy.json)
+
+Reproduce the live measurement with `python evals/deployed.py https://twiggy-genie-fastapi.onrender.com`. The runner creates a fresh synthetic user per case, submits the original request, captures the server's inference and MCP events, and sends “yes” after a valid preview. It checks the user's cart, order history and receipt through the public API. Each completed intent is checkpointed. Use `--resume` to continue an interrupted run on the same deployment.
+
+### Local baseline and regression suite
 
 ```bash
 python planning/audit_dataset.py --check

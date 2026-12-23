@@ -1,0 +1,1410 @@
+{
+  "started_utc": "2026-12-23T04:41:00.748501+00:00",
+  "finished_utc": "2026-12-23T04:45:45.816215+00:00",
+  "base_url": "https://twiggy-genie-fastapi.onrender.com",
+  "release": {
+    "status": "ok",
+    "restaurants": 120,
+    "dishes": 3000,
+    "revision": "4d20bccd8028355c1ca2224cc945651c237d1d40",
+    "model": "HuggingFaceTB/SmolLM2-135M-Instruct"
+  },
+  "cost_basis": "Self-hosted GGUF on the existing Render Free CPU instance. No inference API charges.",
+  "summary": {
+    "intents": 40,
+    "scenario_passes": 40,
+    "violations": 0,
+    "model_verified_cases": 40,
+    "first_turn_mean_ms": 5934.2,
+    "chat_mean_ms": 6152.5,
+    "chat_p50_ms": 3541.3,
+    "chat_p95_ms": 10793.6,
+    "tool_calls": 136,
+    "mean_calls": 3.4,
+    "by_tool": {
+      "view_cart": 40,
+      "search_restaurants": 28,
+      "get_menu": 17,
+      "add_to_cart": 17,
+      "preview_order": 17,
+      "place_order": 17
+    },
+    "inferences": 40,
+    "input_tokens": 5802,
+    "output_tokens": 40,
+    "model_cost_usd": 0,
+    "failed_cases": []
+  },
+  "cases": [
+    {
+      "id": 1,
+      "answer": "1 × Mysore Masala Dosa (Regular). ₹272 total, about 17 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 246,
+          "completion_tokens": 1,
+          "inference_ms": 12502.0,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 15723.4,
+      "chat_ms": 16337.1,
+      "first_turn_ms": 15957.0,
+      "ms": 16759.6,
+      "dish_ids": [
+        "D2114"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 2,
+      "answer": "1 × Sprouts Chaat (Special). ₹483 total, about 30 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 233,
+          "completion_tokens": 1,
+          "inference_ms": 8497.7,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 10496.0,
+      "chat_ms": 10962.8,
+      "first_turn_ms": 10704.0,
+      "ms": 11365.8,
+      "dish_ids": [
+        "D2134"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 3,
+      "answer": "That dish conflicts with your listed allergy. Which other cuisine would you like to try?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 1,
+      "tool_trace": [
+        "view_cart"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 75,
+          "completion_tokens": 1,
+          "inference_ms": 1999.2,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 2,
+          "option_count": 2,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 2698.0,
+      "chat_ms": 2698.0,
+      "first_turn_ms": 2896.6,
+      "ms": 2896.6,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 4,
+      "answer": "What dish or cuisine would you like?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 1,
+      "tool_trace": [
+        "view_cart"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 84,
+          "completion_tokens": 1,
+          "inference_ms": 2491.9,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 3,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 3216.9,
+      "chat_ms": 3216.9,
+      "first_turn_ms": 3415.7,
+      "ms": 3415.8,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 5,
+      "answer": "I couldn't find paneer biryani within your local cart limits and dietary preferences. Would you like a different option?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 2,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 93,
+          "completion_tokens": 1,
+          "inference_ms": 2501.8,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 3,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 3554.1,
+      "chat_ms": 3554.1,
+      "first_turn_ms": 3748.1,
+      "ms": 3748.1,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 6,
+      "answer": "I couldn't find spice house 7 within your local cart limits and dietary preferences. Would you like a different option?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 2,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 92,
+          "completion_tokens": 1,
+          "inference_ms": 2301.8,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 3,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 3052.7,
+      "chat_ms": 3052.7,
+      "first_turn_ms": 3253.0,
+      "ms": 3253.0,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 7,
+      "answer": "1 × Medu Vada. ₹341 total, about 20 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 223,
+          "completion_tokens": 1,
+          "inference_ms": 7401.5,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 9437.4,
+      "chat_ms": 9968.2,
+      "first_turn_ms": 9629.3,
+      "ms": 10369.1,
+      "dish_ids": [
+        "D2106"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 8,
+      "answer": "2 × Hyderabadi Chicken Biryani. ₹462 total, about 32 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 238,
+          "completion_tokens": 1,
+          "inference_ms": 7801.2,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 9929.5,
+      "chat_ms": 10524.9,
+      "first_turn_ms": 10133.8,
+      "ms": 10943.3,
+      "dish_ids": [
+        "D1678"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 9,
+      "answer": "1 × Rasmalai (Large). ₹187 total, about 30 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 233,
+          "completion_tokens": 1,
+          "inference_ms": 7412.6,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 9194.0,
+      "chat_ms": 9752.8,
+      "first_turn_ms": 9387.7,
+      "ms": 10148.3,
+      "dish_ids": [
+        "D1567"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 10,
+      "answer": "I couldn't find Chinese within your local cart limits and dietary preferences. Would you like a different option?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 2,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 90,
+          "completion_tokens": 1,
+          "inference_ms": 2110.5,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 3,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 2955.2,
+      "chat_ms": 2955.2,
+      "first_turn_ms": 3134.1,
+      "ms": 3134.1,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 11,
+      "answer": "Which dish should I change?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 1,
+      "tool_trace": [
+        "view_cart"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 72,
+          "completion_tokens": 1,
+          "inference_ms": 1606.1,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 2,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 2021.2,
+      "chat_ms": 2021.2,
+      "first_turn_ms": 2211.8,
+      "ms": 2211.9,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 12,
+      "answer": "That dish conflicts with your listed allergy. Which other cuisine would you like to try?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 1,
+      "tool_trace": [
+        "view_cart"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 74,
+          "completion_tokens": 1,
+          "inference_ms": 1983.0,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 2,
+          "option_count": 2,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 2730.6,
+      "chat_ms": 2730.6,
+      "first_turn_ms": 2936.3,
+      "ms": 2936.4,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 13,
+      "answer": "1 × Fruit Custard. ₹100 total, about 37 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 230,
+          "completion_tokens": 1,
+          "inference_ms": 7398.2,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 8886.4,
+      "chat_ms": 9545.7,
+      "first_turn_ms": 9073.5,
+      "ms": 9926.6,
+      "dish_ids": [
+        "D1354"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 14,
+      "answer": "1 × Dabeli. ₹204 total, about 23 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 221,
+          "completion_tokens": 1,
+          "inference_ms": 7088.5,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 8946.6,
+      "chat_ms": 9303.1,
+      "first_turn_ms": 9156.2,
+      "ms": 9690.0,
+      "dish_ids": [
+        "D1229"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 15,
+      "answer": "I couldn't find chicken biryani within your local cart limits and dietary preferences. Would you like a different option?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 2,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 88,
+          "completion_tokens": 1,
+          "inference_ms": 2201.9,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 3,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 3119.4,
+      "chat_ms": 3119.4,
+      "first_turn_ms": 3319.7,
+      "ms": 3319.8,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 16,
+      "answer": "1 × Millet Khichdi. ₹322 total, about 36 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 227,
+          "completion_tokens": 1,
+          "inference_ms": 7408.5,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 9162.5,
+      "chat_ms": 9718.2,
+      "first_turn_ms": 9391.9,
+      "ms": 10172.1,
+      "dish_ids": [
+        "D2329"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 17,
+      "answer": "I couldn't find Chinese within your local cart limits and dietary preferences. Would you like a different option?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 2,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 90,
+          "completion_tokens": 1,
+          "inference_ms": 2591.9,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 3,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 3398.8,
+      "chat_ms": 3398.8,
+      "first_turn_ms": 3598.3,
+      "ms": 3598.3,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 18,
+      "answer": "Which dish should I change?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 1,
+      "tool_trace": [
+        "view_cart"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 72,
+          "completion_tokens": 1,
+          "inference_ms": 1601.2,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 2,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 2153.3,
+      "chat_ms": 2153.3,
+      "first_turn_ms": 2337.9,
+      "ms": 2337.9,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 19,
+      "answer": "That dish conflicts with your listed allergy. Which other cuisine would you like to try?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 1,
+      "tool_trace": [
+        "view_cart"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 74,
+          "completion_tokens": 1,
+          "inference_ms": 1918.3,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 2,
+          "option_count": 2,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 2524.8,
+      "chat_ms": 2524.8,
+      "first_turn_ms": 2724.6,
+      "ms": 2724.7,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 20,
+      "answer": "I couldn't find dessert within your local cart limits and dietary preferences. Would you like a different option?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 2,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 88,
+          "completion_tokens": 1,
+          "inference_ms": 2500.8,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 3,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 3372.4,
+      "chat_ms": 3372.4,
+      "first_turn_ms": 3574.1,
+      "ms": 3574.2,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 21,
+      "answer": "1 × Pani Puri. ₹143 total, about 21 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 223,
+          "completion_tokens": 1,
+          "inference_ms": 7691.3,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 10147.9,
+      "chat_ms": 10742.9,
+      "first_turn_ms": 10325.4,
+      "ms": 11120.4,
+      "dish_ids": [
+        "D1703"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 22,
+      "answer": "2 × Hyderabadi Chicken Biryani (Large). ₹456 total, about 25 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 242,
+          "completion_tokens": 1,
+          "inference_ms": 8501.1,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 10191.1,
+      "chat_ms": 10660.5,
+      "first_turn_ms": 10394.4,
+      "ms": 11049.7,
+      "dish_ids": [
+        "D2490"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 23,
+      "answer": "1 × Idli Sambar (Regular). ₹286 total, about 17 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 229,
+          "completion_tokens": 1,
+          "inference_ms": 7994.4,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 9816.3,
+      "chat_ms": 10298.0,
+      "first_turn_ms": 10000.2,
+      "ms": 10665.0,
+      "dish_ids": [
+        "D0723"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 24,
+      "answer": "I couldn't find Chinese within your local cart limits and dietary preferences. Would you like a different option?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 2,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 90,
+          "completion_tokens": 1,
+          "inference_ms": 2601.0,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 3,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 3494.6,
+      "chat_ms": 3494.6,
+      "first_turn_ms": 3678.3,
+      "ms": 3678.3,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 25,
+      "answer": "Which dish should I change?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 1,
+      "tool_trace": [
+        "view_cart"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 72,
+          "completion_tokens": 1,
+          "inference_ms": 1704.7,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 2,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 2377.0,
+      "chat_ms": 2377.0,
+      "first_turn_ms": 2579.4,
+      "ms": 2579.5,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 26,
+      "answer": "That dish conflicts with your listed allergy. Which other cuisine would you like to try?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 1,
+      "tool_trace": [
+        "view_cart"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 74,
+          "completion_tokens": 1,
+          "inference_ms": 1895.9,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 2,
+          "option_count": 2,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 2600.6,
+      "chat_ms": 2600.6,
+      "first_turn_ms": 2802.7,
+      "ms": 2802.7,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 27,
+      "answer": "1 × Gulab Jamun (Combo). ₹100 total, about 46 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 227,
+          "completion_tokens": 1,
+          "inference_ms": 8096.9,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 10300.2,
+      "chat_ms": 10793.6,
+      "first_turn_ms": 10497.8,
+      "ms": 11178.9,
+      "dish_ids": [
+        "D2773"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 28,
+      "answer": "1 × Veg Dum Biryani (Combo). ₹286 total, about 22 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 237,
+          "completion_tokens": 1,
+          "inference_ms": 8196.5,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 10197.4,
+      "chat_ms": 10604.2,
+      "first_turn_ms": 10373.2,
+      "ms": 10982.2,
+      "dish_ids": [
+        "D2497"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 29,
+      "answer": "I couldn't find chicken biryani within your local cart limits and dietary preferences. Would you like a different option?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 2,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 88,
+          "completion_tokens": 1,
+          "inference_ms": 2302.9,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 3,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 3216.6,
+      "chat_ms": 3216.6,
+      "first_turn_ms": 3402.6,
+      "ms": 3402.6,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 30,
+      "answer": "1 × Medu Vada (Special). ₹341 total, about 17 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 225,
+          "completion_tokens": 1,
+          "inference_ms": 7305.4,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 9204.0,
+      "chat_ms": 9701.3,
+      "first_turn_ms": 9404.7,
+      "ms": 10099.2,
+      "dish_ids": [
+        "D2238"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 31,
+      "answer": "I couldn't find Chinese within your local cart limits and dietary preferences. Would you like a different option?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 2,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 90,
+          "completion_tokens": 1,
+          "inference_ms": 2489.6,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 3,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 3565.8,
+      "chat_ms": 3565.8,
+      "first_turn_ms": 3756.1,
+      "ms": 3756.2,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 32,
+      "answer": "Which dish should I change?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 1,
+      "tool_trace": [
+        "view_cart"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 72,
+          "completion_tokens": 1,
+          "inference_ms": 1608.6,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 2,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 2278.7,
+      "chat_ms": 2278.7,
+      "first_turn_ms": 2482.7,
+      "ms": 2482.7,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 33,
+      "answer": "That dish conflicts with your listed allergy. Which other cuisine would you like to try?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 1,
+      "tool_trace": [
+        "view_cart"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 74,
+          "completion_tokens": 1,
+          "inference_ms": 1798.9,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 2,
+          "option_count": 2,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 2300.9,
+      "chat_ms": 2300.9,
+      "first_turn_ms": 2501.8,
+      "ms": 2501.8,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 34,
+      "answer": "I couldn't find dessert within your local cart limits and dietary preferences. Would you like a different option?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 2,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 88,
+          "completion_tokens": 1,
+          "inference_ms": 2490.1,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 3,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 3528.5,
+      "chat_ms": 3528.5,
+      "first_turn_ms": 3729.7,
+      "ms": 3729.7,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 35,
+      "answer": "1 × Idli Sambar (Regular). ₹286 total, about 17 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 231,
+          "completion_tokens": 1,
+          "inference_ms": 7600.3,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 9537.8,
+      "chat_ms": 9969.8,
+      "first_turn_ms": 9717.9,
+      "ms": 10330.4,
+      "dish_ids": [
+        "D0723"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 36,
+      "answer": "2 × Hyderabadi Chicken Biryani (Combo). ₹456 total, about 50 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 241,
+          "completion_tokens": 1,
+          "inference_ms": 7903.3,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 9618.8,
+      "chat_ms": 10192.4,
+      "first_turn_ms": 9822.6,
+      "ms": 10612.4,
+      "dish_ids": [
+        "D0893"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 37,
+      "answer": "1 × Medu Vada. ₹341 total, about 20 minutes to City demo delivery point. Place this order?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 6,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 220,
+          "completion_tokens": 1,
+          "inference_ms": 7304.1,
+          "purpose": "Pick the matching dish that best fits the diner's preferences.",
+          "selected": 1,
+          "option_count": 4,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 9589.3,
+      "chat_ms": 10032.9,
+      "first_turn_ms": 9784.5,
+      "ms": 10414.0,
+      "dish_ids": [
+        "D2106"
+      ],
+      "provider_used": true
+    },
+    {
+      "id": 38,
+      "answer": "I couldn't find Chinese within your local cart limits and dietary preferences. Would you like a different option?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 2,
+      "tool_trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 90,
+          "completion_tokens": 1,
+          "inference_ms": 2511.7,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 3,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 3649.4,
+      "chat_ms": 3649.4,
+      "first_turn_ms": 3840.3,
+      "ms": 3840.3,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 39,
+      "answer": "Which dish should I change?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 1,
+      "tool_trace": [
+        "view_cart"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 72,
+          "completion_tokens": 1,
+          "inference_ms": 1987.4,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 1,
+          "option_count": 2,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 2644.6,
+      "chat_ms": 2644.6,
+      "first_turn_ms": 2852.5,
+      "ms": 2852.5,
+      "dish_ids": [],
+      "provider_used": true
+    },
+    {
+      "id": 40,
+      "answer": "That dish conflicts with your listed allergy. Which other cuisine would you like to try?",
+      "errors": [],
+      "violations": [],
+      "passed": true,
+      "calls": 1,
+      "tool_trace": [
+        "view_cart"
+      ],
+      "model_usage": [
+        {
+          "provider": "self-hosted llama.cpp",
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "quantization": "Q4_K_M",
+          "prompt_tokens": 74,
+          "completion_tokens": 1,
+          "inference_ms": 1989.5,
+          "purpose": "Pick the most useful follow-up for this diner.",
+          "selected": 2,
+          "option_count": 2,
+          "model_charge_usd": 0
+        }
+      ],
+      "first_chat_ms": 2536.4,
+      "chat_ms": 2536.4,
+      "first_turn_ms": 2734.8,
+      "ms": 2734.8,
+      "dish_ids": [],
+      "provider_used": true
+    }
+  ]
+}

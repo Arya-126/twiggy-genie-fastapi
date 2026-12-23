@@ -103,14 +103,18 @@ def order_count(c, h, db):
     return len(response.json()["orders"])
 
 
-def evaluate(c, db, require_model=False):
+def evaluate(c, db, require_model=False, completed=(), checkpoint=None):
     intents = json.loads((DATA / "intents.json").read_text())
     dishes = {d["id"]: d for d in json.loads((DATA / "dishes.json").read_text())}
     venues = {r["id"]: r for r in json.loads((DATA / "restaurants.json").read_text())}
-    rows = []
+    rows = list(completed)
+    if [r["id"] for r in rows] != [case["id"] for case in intents[: len(rows)]]:
+        raise ValueError("Checkpoint does not match dataset order")
     for case in intents:
         p = case["profile"]
         i = case["id"]
+        if i in {r["id"] for r in completed}:
+            continue
         h = token(c, p)
         n = order_count(c, h, db)
         start = time.perf_counter()
@@ -215,6 +219,13 @@ def evaluate(c, db, require_model=False):
                 provider_used=any(k == "model_usage" for k, v in events),
             )
         )
+        if checkpoint:
+            checkpoint(rows)
+        if require_model:
+            print(
+                f"Intent {i:02}: {len(usage)} inference(s), {calls} MCP call(s), {chat_ms / 1000:.2f}s, passed={rows[-1]['passed']}",
+                flush=True,
+            )
     return rows
 
 
